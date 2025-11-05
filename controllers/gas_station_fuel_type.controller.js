@@ -39,9 +39,43 @@ export const GetOneGas_station_fuel_type=(req,res)=>{
             message:"Gas_station_fuel_type is recived successfully",
         })
     })
-
-
 };
+
+
+export const FindGas_station_fuel_type=(req,res)=>{
+    let {id}=req.params
+    let {price,is_exists}=req.query
+    let f='true '
+    if (price) {
+        let t=`%${price}%`
+        f+=` and price like '${t}'`
+    }
+    if (is_exists) {
+        f+=` and is_exists like '%${is_exists}%'`
+    }
+    
+    let query="SELECT * FROM gas_station_fuel_type where "+f
+    
+    db.query(query,(error,results)=>{
+        if (error) {
+            console.log(error);
+            console.log("stansiya_yogilgi_turini olishda hatolik");
+            return res.status(500).json({
+                message:"Error getting Gas_station_fuel_type",
+                error:"Internal Server Error"
+            }) 
+        }
+        if (!results.length) {
+            return res.status(400).send("Gas_station_fuel_type with such id doesn't exists")
+        }
+        res.status(200).json({
+            statusCode:200,
+            data:results[0],
+            message:"Gas_station_fuel_type is recived successfully",
+        })
+    })
+};
+
 
 export const createGas_station_fuel_type=(req,res)=>{
     let {gas_station_branch_id,fuel_type_id,price,is_exists}=req.body

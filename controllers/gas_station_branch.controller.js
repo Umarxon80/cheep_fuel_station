@@ -39,8 +39,39 @@ export const GetOneGas_station_branch=(req,res)=>{
             message:"gas_station_branch is recived successfully",
         })
     })
+};
 
 
+export const FindGas_station_branch=(req,res)=>{
+    let {id}=req.params
+    let {gas_station_id}=req.query
+    if (!gas_station_id) {
+        return res.status(400).send({
+            message:"Such gas_station doesn't exists "
+        })
+    }
+    let query=`SELECT * FROM 
+    gas_station_branch gsb JOIN gas_station g on gsb.gas_station_id=g.id
+    WHERE g.id=${gas_station_id}`
+    
+    db.query(query,(error,results)=>{
+        if (error) {
+            console.log(error);
+            console.log("Stansiya olishda hatolik");
+            return res.status(500).json({
+                message:"Error getting gas_station_branch",
+                error:"Internal Server Error"
+            }) 
+        }
+        if (!results.length) {
+            return res.status(400).send("gas_station_branch with such id doesn't exists")
+        }
+        res.status(200).json({
+            statusCode:200,
+            data:results[0],
+            message:"gas_station_branch is recived successfully",
+        })
+    })
 };
 
 export const createGas_station_branch=(req,res)=>{
